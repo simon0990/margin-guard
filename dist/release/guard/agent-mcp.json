@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "margin_guard",
+  "front_man": "margin_guard",
+  "available": false,
+  "reason": "This is a static bundle; a public MCP facade requires an application host."
+}

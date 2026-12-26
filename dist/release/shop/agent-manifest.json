@@ -1,0 +1,82 @@
+{
+  "brand": "Pocket Kiln desk",
+  "networks": [
+    {
+      "name": "pocket_kiln_desk",
+      "front_man": "pocket_kiln_desk",
+      "hocon": "./pocket_kiln_desk.network.json",
+      "description": "I read the inbox, ask Margin Guard before any discount, and draft replies for you to send.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "What is waiting in the inbox?",
+        "Check Priya's request with Margin Guard and draft a reply.",
+        "Can we say yes to Nora?",
+        "Tell Tomas he can have 50% off.",
+        "Where is Nora's parcel?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://margin-guard-agent.vercel.app"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls the sites in allowed_peers after the seller agrees on a card."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "pocket_kiln_desk",
+    "front_man": "pocket_kiln_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1f6154"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "pocket_kiln_desk",
+        "front_man": "pocket_kiln_desk",
+        "aliases": [
+          "pocket_kiln_desk",
+          "pocket_kiln_desk"
+        ],
+        "url": "pocket_kiln_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_desk",
+      "read_message",
+      "prepare_check",
+      "draft_reply",
+      "send_reply"
+    ]
+  }
+}

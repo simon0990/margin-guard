@@ -1,0 +1,81 @@
+{
+  "brand": "Margin Guard",
+  "networks": [
+    {
+      "name": "margin_guard",
+      "front_man": "margin_guard",
+      "hocon": "./margin_guard.network.json",
+      "description": "I check whether a discount, bundle or free shipping keeps your target margin, and find the best offer that does.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "A customer wants 2 bowls at 25% off with free shipping. List price is $34 and they cost me $11 each. Can I say yes?",
+        "Where does the money go in the offer on this page?",
+        "What does selling on Etsy cost per order, and where is that published?",
+        "Save my target margin as 35%.",
+        "Can you change the price in my shop to $40?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls no other site. Any site may call this one."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "margin_guard",
+    "front_man": "margin_guard",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#2a3fbf"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "margin_guard",
+        "front_man": "margin_guard",
+        "aliases": [
+          "margin_guard",
+          "margin_guard"
+        ],
+        "url": "margin_guard"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "check_offer",
+      "margin_waterfall",
+      "get_costs",
+      "show_offer",
+      "save_costs",
+      "undo_save"
+    ]
+  }
+}

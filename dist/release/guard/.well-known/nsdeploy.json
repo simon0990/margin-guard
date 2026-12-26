@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "margin_guard",
+      "front_man": "margin_guard",
+      "aliases": [
+        "margin_guard",
+        "margin_guard"
+      ],
+      "url": "margin_guard"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

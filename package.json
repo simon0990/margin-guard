@@ -1,0 +1,16 @@
+{
+  "name": "margin-guard",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "build:release": "node tools/build.mjs --release",
+    "serve": "node tools/serve.mjs",
+    "test": "node tools/build.mjs && node --test \"tests/*.test.mjs\"",
+    "test:e2e": "node tools/build.mjs && node tests/e2e/chat-flow.mjs"
+  }
+}

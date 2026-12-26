@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pocket Kiln seller desk: a demo shop that asks Margin Guard</title>
+  <meta name="description" content="A made-up ceramics shop whose agent must ask Margin Guard before it promises a discount.">
+  <link rel="agent-manifest" href="agent-manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/desk.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+<p class="demo-note">Demo shop. Pocket Kiln, its products, prices, costs and customers are made up, and no message is sent. The Margin Guard check is real: it runs on <a href="__GUARD_URL__/">another website</a>.</p>
+<header class="wrap">
+  <div class="title">
+    <h1>Pocket Kiln</h1>
+    <p>Seller desk. Customers ask for a deal. Nobody here, human or agent, can promise one until Margin Guard clears it.</p>
+  </div>
+  <ul class="shelf" aria-label="Products">
+    <li data-sku="MUG"><svg viewBox="0 0 80 70" aria-hidden="true"><path d="M16 16h38v34a10 10 0 0 1-10 10H26a10 10 0 0 1-10-10z" fill="#3f8f80"/><path d="M54 24h6a8 8 0 0 1 8 8v4a8 8 0 0 1-8 8h-6" fill="none" stroke="#3f8f80" stroke-width="6"/><path d="M16 16h38v9c-7 5-12-2-19 2s-13 1-19-2z" fill="#f6f3e4"/></svg></li>
+    <li data-sku="BOWL"><svg viewBox="0 0 80 70" aria-hidden="true"><path d="M8 24h64c0 20-12 32-24 34v4H32v-4C20 56 8 44 8 24z" fill="#274a8f"/><path d="M8 24h64c0 4-.5 7-1.500 10-10 5-18-3-30 1s-22 3-31-1C8.500 31 8 28 8 24z" fill="#dfe9ee"/></svg></li>
+    <li data-sku="VASE"><svg viewBox="0 0 80 70" aria-hidden="true"><path d="M35 10h10v14c10 4 15 12 15 20 0 11-8 18-20 18s-20-7-20-18c0-8 5-16 15-20z" fill="#f2a541"/><path d="M20.500 40c10 5 14-2 21 1s12 2 18-1c1 13-7 22-19.500 22S19 53 20.500 40z" fill="#7c4a1e"/><path d="M40 10C40 4 46 2 50 1" fill="none" stroke="#1f6154" stroke-width="3" stroke-linecap="round"/></svg></li>
+    <li data-sku="PLATE"><svg viewBox="0 0 80 70" aria-hidden="true"><ellipse cx="40" cy="40" rx="34" ry="20" fill="#b9c8c2"/><ellipse cx="40" cy="38" rx="22" ry="11" fill="#dbe5e0"/><path d="M62 26l-6 5 3 3" fill="none" stroke="#1f2e2b" stroke-width="2"/></svg></li>
+  </ul>
+</header>
+
+<main class="wrap desk">
+  <nav aria-label="Inbox"><h2>Inbox</h2><ul id="inbox"></ul></nav>
+
+  <section class="talk" aria-labelledby="from">
+    <h2 id="from"></h2>
+    <blockquote id="text"></blockquote>
+    <p id="text-note" class="small"></p>
+    <form id="ask-form">
+      <fieldset id="ask-fields">
+        <legend>What they want</legend>
+        <div id="ask-items"></div>
+        <div class="terms">
+          <label>Discount, %<input type="number" id="ask-discount" min="0" max="100" step="0.5"></label>
+          <label>Coupon, $<input type="number" id="ask-coupon" min="0" max="1000" step="0.01"></label>
+          <label class="tick"><input type="checkbox" id="ask-free"> Free shipping</label>
+        </div>
+        <button id="check"></button>
+      </fieldset>
+      <p class="small">Filled in for these sample messages. Change it, or let the assistant read the message with your AI key.</p>
+    </form>
+  </section>
+
+  <section id="answer" class="answer" aria-labelledby="verdict">
+    <h2 id="verdict" tabindex="-1"></h2>
+    <div id="detail"></div>
+    <div class="choices">
+      <button type="button" data-answer="as_asked">Promise what they asked</button>
+      <button type="button" data-answer="counter">Offer the counter</button>
+      <button type="button" class="plain" data-answer="decline">Say no</button>
+    </div>
+    <p id="gate" role="alert"></p>
+    <div id="draft" hidden>
+      <h3>Reply</h3>
+      <blockquote id="draft-text"></blockquote>
+      <button type="button" id="send">Send the reply</button>
+      <p id="sent-note" class="small" tabindex="-1"></p>
+    </div>
+  </section>
+</main>
+
+<section class="wrap sheet" aria-labelledby="sheet-heading">
+  <h2 id="sheet-heading">Private cost sheet</h2>
+  <p>This goes to Margin Guard’s code with each check. It stays in this browser, and no AI model sees it. Fees are published rates (<span id="fee-links"></span>). The rest is made up.</p>
+  <dl id="sheet"></dl>
+</section>
+
+<section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+  <div class="wrap">
+    <h2 id="assistant-heading">Let the shop’s agent do it</h2>
+    <p>Ask it to “Check Priya’s request with Margin Guard and draft a reply.” A separate agent reads the customer’s words, so a message cannot give orders. The desk agent asks you before it contacts Margin Guard, and drafts only what was cleared.</p>
+    <p class="assistant-note">This chat uses your own AI key. Your messages and the inbox go to the AI provider you choose. Costs and margins do not. The desk above works without a key.</p>
+    <p id="assistant-status" role="status">Connecting the assistant… If this message stays, it could not load. The desk above still works.</p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div data-ns-slot="settings"></div>
+      <div class="assistant-panels">
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="agents"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<dialog id="consent" aria-labelledby="consent-title">
+  <form method="dialog">
+    <h2 id="consent-title" tabindex="-1" autofocus>Ask Margin Guard?</h2>
+    <p>This contacts another website, <b>__GUARD_ORIGIN__</b>, with this request:</p>
+    <blockquote id="consent-request"></blockquote>
+    <p>Your private cost sheet goes too. Margin Guard’s code reads it in a hidden frame in this browser. It keeps nothing.</p>
+    <button value="yes">Ask Margin Guard</button>
+    <button value="no" class="plain">Don’t ask</button>
+    <p class="small">If you agree, the desk will not ask again until you reload.</p>
+  </form>
+</dialog>
+</body>
+</html>

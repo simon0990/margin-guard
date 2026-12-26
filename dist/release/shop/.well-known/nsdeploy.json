@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "pocket_kiln_desk",
+      "front_man": "pocket_kiln_desk",
+      "aliases": [
+        "pocket_kiln_desk",
+        "pocket_kiln_desk"
+      ],
+      "url": "pocket_kiln_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
