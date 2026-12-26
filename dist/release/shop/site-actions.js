@@ -48,7 +48,11 @@ export function registerActions(actions) {
     execute: ({ message_id, coupon_amount = 0, ...ask }) => {
       const result = App.page.setAsk(message_id, { ...ask, coupon_amount });
       if (!result.ok) return result;
-      return { ok: true, request_text: App.page.requestText(result.message), sly_data: { cost_sheet: App.page.costSheet(result.message) } };
+      return {
+        ok: true, request_text: App.page.requestText(result.message),
+        next_step: "Now call margin_guard with request_text, alone in your next reply. When it answers, call website_draft_reply in this same turn.",
+        sly_data: { cost_sheet: App.page.costSheet(result.message) },
+      };
     },
   });
   actions.register({

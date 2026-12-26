@@ -14,9 +14,9 @@ function applySheet(args, sheet) {
   const items = [];
   for (const item of args.items) {
     // A model sometimes writes the product code in `name`.
-    const sku = [item.sku, item.name].find(code => code && Object.hasOwn(products, code) && isObject(products[code]));
+    const sku = isObject(item) && [item.sku, item.name].find(code => code && Object.hasOwn(products, code) && isObject(products[code]));
     if (!sku) {
-      return { refusal: { ok: false, field: "items", reason: `The private cost sheet has no product "${item.sku || item.name || "without a code"}". Use the product codes from the request.` } };
+      return { refusal: { ok: false, field: "items", reason: `The private cost sheet has no product "${item?.sku || item?.name || "without a code"}". Use the product codes from the request.` } };
     }
     const product = products[sku];
     items.push({ sku, name: product.name, quantity: item.quantity ?? 1, unit_price: product.unit_price, unit_cost: product.unit_cost });
@@ -40,8 +40,12 @@ const OPEN_REASONS = {
 };
 
 export function checkForCaller(args, slyData = {}) {
-  const sheet = slyData.cost_sheet;
+  const sheet = slyData?.cost_sheet;
   if (!isObject(sheet)) return checkOffer(args);
+  // A caller's code may put the exact ask in the sheet. It then wins over what a model
+  // typed, as the sheet's prices do, so a model's slip cannot make the receipt miss the ask.
+  if (isObject(sheet.offer) && Array.isArray(sheet.offer.items) && sheet.offer.items.length) args = sheet.offer;
+  if (!isObject(args) || !Array.isArray(args.items) || !args.items.length) return { ok: false, field: "items", reason: "Add at least one item.", missing: ["items"] };
   const { input, refusal } = applySheet(args, sheet);
   if (refusal) return refusal;
   const result = checkOffer(input);

@@ -78,7 +78,7 @@ class Desk {
 
   /** The private part of a check. It goes to Margin Guard's code and to no AI model. */
   costSheet(message) {
-    return { request_id: requestId(message), products: PRODUCTS, settings: SETTINGS };
+    return { request_id: requestId(message), offer: message.ask, products: PRODUCTS, settings: SETTINGS };
   }
 
   /** The open part of a check, short enough to show whole on the consent card. */

@@ -42,6 +42,9 @@ const OPTIONAL_PERCENT = ["discount_percent", "sales_tax_percent"];
 const FLAGS = ["free_shipping", "marketplace_fee_on_tax", "marketplace_fee_refunded", "payment_fee_refunded"];
 const MAX_MONEY = 1000000000;
 const MAX_UNITS = 1000;
+// The most one order may add up to, in minor units. Above it, an amount times a rate no
+// longer fits a whole number exactly, and an answer could be a cent off.
+const MAX_ORDER = 10000000000;
 const DISCOUNT_STEP = 50; // half a percent, in hundredths
 /** Counteroffers this close in value to the customer (0.5% of list) count as equal. */
 const NEAR_EQUAL = 0.005;
@@ -63,6 +66,7 @@ function number(value, field, max) {
 
 /** Turn an input object into whole-number units, or refuse with the field at fault. */
 function normalize(input) {
+  if (input === null || typeof input !== "object") throw new Refusal("items", "Add at least one item.", ["items"]);
   const currency = input.currency ?? "USD";
   if (!Object.hasOwn(CURRENCIES, currency)) throw new Refusal("currency", `currency must be one of ${Object.keys(CURRENCIES).join(", ")}.`);
   const scale = 10 ** CURRENCIES[currency];
@@ -113,6 +117,9 @@ function normalize(input) {
   }
   offer.return_shipping_cost = absent(input.return_shipping_cost) ? 0 : money(input.return_shipping_cost, "return_shipping_cost");
   offer.resellable_percent = absent(input.resellable_percent) ? 0 : percent(input.resellable_percent, "resellable_percent");
+  const size = offer.items.reduce((sum, item) => sum + (item.price + item.cost + offer.marketplace_fee_per_item + offer.extra_item_shipping_cost) * item.quantity, 0)
+    + offer.shipping_charged + offer.shipping_cost + offer.marketplace_fee_fixed + offer.payment_fee_fixed + offer.return_shipping_cost;
+  if (size > MAX_ORDER) throw new Refusal("items", `This order is too large to check to the cent. Keep its prices, costs and fees under ${MAX_ORDER / scale} in total.`);
   return offer;
 }
 
