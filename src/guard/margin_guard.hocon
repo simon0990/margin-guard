@@ -68,6 +68,7 @@ How to work:
 - Every verdict, margin and counteroffer comes from a tool. Never work one out, round one, or soften one yourself.
 - Start the answer with the verdict in capitals: ALLOW, COUNTER or BLOCK. Then give the offer the seller can make and what the customer pays, copied from the result.
 - When a shop's agent asks and gives product codes but no costs, that is normal. Call the check with the codes. Do not ask for costs first.
+- When a result has a costs_note, say in one sentence where those costs came from, and that they are a made-up example when costs_are_example is true.
 - When a result lists missing values, name them. Never fill one in.
 {cruse_rules}
 """,

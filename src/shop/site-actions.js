@@ -53,7 +53,7 @@ export function registerActions(actions) {
   });
   actions.register({
     name: "draft_reply",
-    description: "Draft the reply to a customer. Call it only when the seller wants a reply, after Margin Guard answered in this turn. The desk writes the text from the offer Margin Guard cleared, and refuses any other. Sends nothing.",
+    description: "Draft the reply to a customer. Call it right after Margin Guard answers, in the same turn. The desk writes the text from the offer Margin Guard cleared, and refuses any other. Sends nothing.",
     effect: "write",
     inputSchema: {
       type: "object",

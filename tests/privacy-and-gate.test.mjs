@@ -32,6 +32,12 @@ test("the private sheet wins over prices a caller's model writes", () => {
   assert.equal(checkForCaller(tampered, { cost_sheet: { products: PRODUCTS, settings: SETTINGS } }).verdict, "COUNTER");
 });
 
+test("a product code in the name field still finds the product, and a broken sheet is refused", () => {
+  const sheet = { products: PRODUCTS, settings: SETTINGS };
+  assert.equal(checkForCaller({ items: [{ name: "BOWL", quantity: 1 }], discount_percent: 25, free_shipping: true }, { cost_sheet: sheet }).verdict, "COUNTER");
+  assert.equal(checkForCaller({ items: [{ sku: "BOWL" }] }, { cost_sheet: { products: { BOWL: null }, settings: SETTINGS } }).ok, false);
+});
+
 test("an unknown product is refused, including names from Object's prototype", () => {
   for (const sku of ["TEAPOT", "constructor", "__proto__"]) {
     assert.equal(checkForCaller({ items: [{ sku, quantity: 1 }] }, { cost_sheet: { products: PRODUCTS, settings: SETTINGS } }).ok, false);

@@ -159,10 +159,10 @@ function describe(offer, p) {
   const count = units(offer);
   const terms = [];
   if (offer.discount_percent) terms.push(`${offer.discount_percent / 100}% off`);
-  if (offer.coupon_amount) terms.push(`a ${format(offer, offer.coupon_amount)} coupon`);
+  if (p.coupon) terms.push(`a ${format(offer, p.coupon)} coupon`);
   if (offer.free_shipping) terms.push("free shipping");
   const what = terms.length ? terms.join(", ").replace(/, ([^,]*)$/, " and $1") : "list price";
-  return `${what} on ${count} ${count === 1 ? "item" : "items"}: the customer pays ${format(offer, p.revenue)}`;
+  return `${what} on ${count} ${count === 1 ? "item" : "items"}: the customer pays ${format(offer, p.revenue)}${offer.sales_tax_percent ? " before sales tax" : ""}`;
 }
 
 function report(offer, p) {
@@ -218,7 +218,7 @@ function trims(asked) {
   for (const free_shipping of asked.free_shipping ? [true, false] : [false]) {
     const base = { ...asked, free_shipping };
     const tries = [largestDiscount(base)];
-    if (asked.coupon_amount) tries.push(largestCoupon(base), largestDiscount({ ...base, coupon_amount: 0 }));
+    if (asked.coupon_amount) tries.push(largestCoupon(base), largestCoupon({ ...base, discount_percent: 0 }), largestDiscount({ ...base, coupon_amount: 0 }));
     for (const best of tries) {
       const same = f => f.offer.free_shipping === free_shipping && f.offer.discount_percent === best.offer.discount_percent && f.offer.coupon_amount === best.offer.coupon_amount;
       if (best && best.p.saving > 0 && !found.some(same)) found.push(best);

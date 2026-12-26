@@ -121,6 +121,19 @@ test("a coupon is trimmed rather than dropped", () => {
   assert.equal(checkOffer(bowl({ coupon_amount: 9.5 })).counter.terms.coupon_amount, 9);
 });
 
+test("a coupon alone is tried when no discount fits beside it", () => {
+  const result = checkOffer({ ...FEES, items: [{ quantity: 1, unit_price: 200, unit_cost: 111.79 }], discount_percent: 20, coupon_amount: 3 });
+  assert.equal(result.verdict, "COUNTER");
+  assert.equal(result.counter.terms.discount_percent, 0);
+  assert.equal(result.counter.terms.coupon_amount, 0.5);
+});
+
+test("the summary names the coupon that applies, and says when tax is left out", () => {
+  const summary = checkOffer(bowl({ discount_percent: 0, coupon_amount: 500, free_shipping: false, sales_tax_percent: 10 })).requested.summary;
+  assert.match(summary, /a \$34\.00 coupon/);
+  assert.match(summary, /before sales tax$/);
+});
+
 test("a currency without decimals refuses a fraction instead of rounding it", () => {
   assert.equal(checkOffer(bowl({ currency: "KRW" })).ok, false);
 });

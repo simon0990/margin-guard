@@ -76,32 +76,42 @@ class OfferPage {
     };
   }
 
-  /** Fill anything the caller left out from the seller's saved costs, and say which. */
-  withSavedCosts(input) {
-    const saved = this.store.read().current ?? {};
+  /** Fill any cost the caller left out from the form on this page, and say which. */
+  withPageCosts(input) {
+    const page = this.readSettings();
     const full = { ...input };
     const used = [];
+    // Amounts in one currency say nothing about costs in another.
+    if (input.currency !== undefined && input.currency !== page.currency) return { full, used };
     for (const key of SETTING_KEYS) {
-      if (full[key] === undefined && saved[key] !== undefined) { full[key] = saved[key]; used.push(key); }
+      if (full[key] === undefined && page[key] !== undefined) { full[key] = page[key]; if (key !== "currency") used.push(key); }
     }
     return { full, used };
   }
 
+  /** Add to a result which costs came from the page, and whether they are the example's. */
+  withSource(result, used) {
+    if (!used.length) return result;
+    const costs_note = this.isExample
+      ? "The visitor did not give every cost. The rest came from the form on this page, which starts as a made-up example shop. They should put in their own costs before they rely on this."
+      : "The costs the visitor did not give came from the form on this page.";
+    return { ...result, page_costs_used: used, costs_are_example: this.isExample, costs_note };
+  }
+
   check(input) {
-    const { full, used } = this.withSavedCosts(input);
-    return { ...checkOffer(full), saved_costs_used: used };
+    const { full, used } = this.withPageCosts(input);
+    return this.withSource(checkOffer(full), used);
   }
 
   waterfall(input) {
-    const { full, used } = this.withSavedCosts(input);
-    return { ...marginWaterfall(full), saved_costs_used: used };
+    const { full, used } = this.withPageCosts(input);
+    return this.withSource(marginWaterfall(full), used);
   }
 
   /** Put an offer in the form. Fields left out keep their value. */
   showOffer(input) {
     const settings = Object.fromEntries(SETTING_KEYS.filter(key => input[key] !== undefined).map(key => [key, input[key]]));
-    const { full } = this.withSavedCosts({ ...this.readSettings(), ...settings, ...input });
-    const result = checkOffer(full);
+    const result = checkOffer({ ...this.readSettings(), ...input });
     if (!result.ok) return result;
     this.fillOffer({ discount_percent: 0, coupon_amount: 0, free_shipping: false, ...input });
     this.fillSettings({ ...this.readSettings(), ...settings });

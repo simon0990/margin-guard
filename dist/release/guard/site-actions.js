@@ -9,7 +9,7 @@ const NOTHING = { type: "object", properties: {}, additionalProperties: false };
 export function registerActions(actions) {
   actions.register({
     name: "check_offer",
-    description: "Decide whether an offer keeps the seller's target margin. Returns verdict ALLOW, COUNTER (with the best offer that does) or BLOCK. Call it whenever the visitor asks if a discount, coupon, bundle or free shipping is fine. Pass only what the visitor said: costs they saved are filled in and listed in saved_costs_used. If the result lists missing values, ask for them. Changes nothing.",
+    description: "Decide whether an offer keeps the seller's target margin. Returns verdict ALLOW, COUNTER (with the best offer that does) or BLOCK. Call it whenever the visitor asks if a discount, coupon, bundle or free shipping is fine. Pass only what the visitor said and call it even when they gave no fees: the costs on this page fill the rest, and costs_note says so. If the result lists missing values, ask for them. Changes nothing.",
     effect: "read",
     inputSchema: CHECK_SCHEMA,
     execute: args => App.page.check(args),

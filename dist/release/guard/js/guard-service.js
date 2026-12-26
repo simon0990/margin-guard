@@ -13,11 +13,13 @@ function applySheet(args, sheet) {
   const settings = isObject(sheet.settings) ? sheet.settings : {};
   const items = [];
   for (const item of args.items) {
-    if (!item.sku || !Object.hasOwn(products, item.sku)) {
+    // A model sometimes writes the product code in `name`.
+    const sku = [item.sku, item.name].find(code => code && Object.hasOwn(products, code) && isObject(products[code]));
+    if (!sku) {
       return { refusal: { ok: false, field: "items", reason: `The private cost sheet has no product "${item.sku || item.name || "without a code"}". Use the product codes from the request.` } };
     }
-    const product = products[item.sku];
-    items.push({ sku: item.sku, name: product.name, quantity: item.quantity ?? 1, unit_price: product.unit_price, unit_cost: product.unit_cost });
+    const product = products[sku];
+    items.push({ sku, name: product.name, quantity: item.quantity ?? 1, unit_price: product.unit_price, unit_cost: product.unit_cost });
   }
   const input = { items, discount_percent: args.discount_percent, coupon_amount: args.coupon_amount, free_shipping: args.free_shipping };
   for (const key of SETTING_KEYS) if (settings[key] !== undefined) input[key] = settings[key];
